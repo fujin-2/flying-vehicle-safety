@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小鹏汇天“陆地航母”分体式飞行汽车：系统安全工程分析 | 飞行汽车技术基础</title>
+<meta name="description" content="结合系统安全工程的各个方面，对小鹏汇天“陆地航母”分体式飞行汽车进行功能危险性分析、失效模式与影响分析、STPA、SOTIF 与适航双重监管的深度安全分析。">
+<style>
+  :root{
+    --bg:#f7f8fa; --card:#ffffff; --ink:#1a1d24; --muted:#5b6472;
+    --line:#e4e7ec; --accent:#b3261e; --accent-soft:#fdecea; --warn:#b7791f;
+    --good:#1a7f4b; --bad:#c0392b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","PingFang SC","Microsoft YaHei",-apple-system,sans-serif;line-height:1.75;font-size:16px}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
+  header.hero{background:linear-gradient(135deg,#3a0d0d,#b3261e);color:#fff;padding:56px 0 40px}
+  header.hero .kicker{opacity:.85;font-size:14px;letter-spacing:.08em}
+  header.hero h1{font-size:32px;line-height:1.35;margin:14px 0 10px;font-weight:700}
+  header.hero .sub{font-size:16px;opacity:.92;max-width:760px}
+  header.hero .meta{font-size:13px;opacity:.8;margin-top:18px;border-top:1px solid rgba(255,255,255,.25);padding-top:14px}
+  nav.toc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 24px;margin:24px auto}
+  nav.toc h2{font-size:14px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;margin:0 0 10px}
+  nav.toc ol{margin:0;padding-left:20px;columns:2;column-gap:32px}
+  nav.toc li{margin:4px 0;font-size:14px}
+  nav.toc a{color:var(--accent);text-decoration:none}
+  nav.toc a:hover{text-decoration:underline}
+  main{padding:8px 0 56px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:28px 32px;margin:20px 0}
+  section h2{font-size:24px;margin:0 0 6px;color:#3a0d0d}
+  section h2 .en{display:block;font-size:13px;color:var(--muted);font-weight:400;letter-spacing:.04em;margin-top:2px}
+  section h3{font-size:18px;margin:26px 0 8px;color:#6b1a14}
+  section h4{font-size:15px;margin:20px 0 6px}
+  p{margin:10px 0}
+  .lead{font-size:17px;color:#2a303c}
+  .callout{border-left:4px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 8px 8px 0;margin:14px 0;font-size:15px}
+  .warn{border-left:4px solid var(--warn);background:#fdf6e7;padding:12px 16px;border-radius:0 8px 8px 0;margin:14px 0;font-size:15px}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+  th{background:#f1f4f8;font-weight:600;color:#3a0d0d}
+  tr:nth-child(even) td{background:#fafbfc}
+  .tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:20px;font-weight:600;white-space:nowrap}
+  .tag.cat{background:#fdecea;color:var(--bad)}
+  .tag.maj{background:#fdf0e0;color:var(--warn)}
+  .tag.min{background:#eef0f4;color:var(--muted)}
+  .tag.good{background:#e6f4ec;color:var(--good)}
+  .sev{font-weight:700}
+  .sev.cat{color:var(--bad)} .sev.maj{color:var(--warn)} .sev.min{color:var(--muted)}
+  ol.refs{font-size:14px;padding-left:22px}
+  ol.refs li{margin:6px 0;word-break:break-all}
+  .refs a{color:var(--accent)}
+  footer{background:#3a0d0d;color:#f0d7d5;padding:28px 0;margin-top:40px;font-size:13px}
+  footer a{color:#fff}
+  @media(max-width:640px){nav.toc ol{columns:1} section{padding:20px} header.hero h1{font-size:26px}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">飞行汽车技术基础 · 课程作业 2</div>
+    <h1>小鹏汇天“陆地航母”分体式飞行汽车：<br>系统安全工程分析</h1>
+    <div class="sub">分体式飞行汽车的安全难点不在于“会不会飞”，而在于分合机构、双重监管、冗余宣称与适航证据之间尚未闭合。本页以系统安全工程方法，识别危险、评估风险、给出安全需求与残余风险。</div>
+    <div class="meta">
+      <!-- 请将作者替换为真实姓名与学号 -->
+      作者：fujin-2（学生） ｜ 证据截止：2026-11-26 ｜ 版本：1.0<br>
+      对象：上一作业所选“小鹏汇天陆地航母”（陆行体 + 飞行体）
+    </div>
+  </div>
+</header>
+
+<nav class="toc wrap">
+  <h2>文章目录 Contents</h2>
+  <ol>
+    <li><a href="#summary">执行摘要</a></li>
+    <li><a href="#scope">01 分析目标、范围与边界</a></li>
+    <li><a href="#hazard">02 系统边界与危险识别</a></li>
+    <li><a href="#fha">03 功能危险性分析（FHA）</a></li>
+    <li><a href="#fmea">04 失效模式与影响分析（FMEA/FTA）</a></li>
+    <li><a href="#stpa">05 系统理论过程分析（STPA）</a></li>
+    <li><a href="#sotif">06 功能安全与 SOTIF</a></li>
+    <li><a href="#airworth">07 适航与双重监管</a></li>
+    <li><a href="#third">08 人员与第三方地面风险</a></li>
+    <li><a href="#case">09 安全需求与安全案例</a></li>
+    <li><a href="#concl">10 结论与残余风险</a></li>
+    <li><a href="#refs">参考文献</a></li>
+  </ol>
+</nav>
+
+<main class="wrap">
+
+<section id="summary">
+  <h2>执行摘要 <span class="en">Executive Summary</span></h2>
+  <p class="lead">“陆地航母”同时携带高压电池、多旋翼推进、载人座舱、增程器与自动分合机构，不能只按汽车或航空器其中一套逻辑做安全。它的安全工程价值在于：把“道路车辆安全”与“低空航空器安全”放在同一套风险接受框架里。</p>
+  <p>本页结论可概括为四点：<strong>① 危险清单明确，但顶层风险主要由“分合机构边界态”“冗余宣称未独立验证”“适航证据未闭合”驱动；② 企业已公开的“全域冗余 + 整机多伞救生系统”方向正确，但缺少失效概率与故障注入证据；③ SOTIF 风险（误用、模式边界、低空环境感知）与硬件故障同等重要；④ 当前安全论证停留在“设计意图 + 演示”，尚未到达“可证明的安全完整性等级”</strong>。</p>
+  <p>对课程作业最重要的启示：<strong>冗余配置表不是安全案例</strong>。安全案例需要把“任务—场景—危险—控制措施—验证方法—残余风险”映射起来，而这张映射目前在企业公开材料中是不完整的。</p>
+</section>
+
+<section id="scope">
+  <h2>01 分析目标、范围与边界 <span class="en">Scope and Boundary</span></h2>
+  <p>本分析采用系统安全工程（System Safety Engineering）方法链：危险识别 → 功能危险性分析（FHA）→ 失效模式与影响分析（FMEA）/ 故障树（FTA）→ 系统理论过程分析（STPA）→ 功能安全与 SOTIF → 安全需求与安全案例。</p>
+  <p>分析范围覆盖：飞行体（多旋翼、飞控、能源、操纵、整机降落伞）、陆行体（增程、6×6 驱动、高压平台）、以及二者之间的<strong>分合机构与补能接口</strong>。运行场景限定为：营地起降、低空观光 / 私人出行、地面收纳与补能。</p>
+  <div class="warn"><strong>边界声明：</strong>本文基于公开信息做定性安全分析，不宣称完成定量可靠性计算。所有“失效 2 副旋翼仍可飞行”“50 米开伞”等数字为企业公开口径，最终以民航局型号合格审定文件为准。</div>
+</section>
+
+<section id="hazard">
+  <h2>02 系统边界与危险识别 <span class="en">System Boundary and Hazard Identification</span></h2>
+  <p>先画系统边界，再谈危险。分体式产品的独特之处在于：<strong>两个模块的接口（分合机构）本身就是一个独立的危险源</strong>。</p>
+  <table>
+    <tr><th>边界</th><th>组成</th><th>主要危险源</th></tr>
+    <tr><td>飞行体</td><td>多旋翼 / 飞控 / 电池 / 操纵 / 降落伞</td><td>动力失效、姿态失控、电池热失控、降落伞未触发</td></tr>
+    <tr><td>陆行体</td><td>增程器 / 6×6 驱动 / 高压平台</td><td>高压电气、增程器热、分合时位移</td></tr>
+    <tr><td>分合机构</td><td>机械锁定 / 电气连接 / 通信握手</td><td>误解锁、半锁定、带电分离、通信失步</td></tr>
+    <tr><td>外部环境</td><td>低空风场 / 营地净空 / 地面人员</td><td>阵风、净空不足、人员误入、通信干扰</td></tr>
+    <tr><td>人员 / 操作</td><td>驾驶员 / 乘员 / 地勤</td><td>模式误判、误操作、训练不足</td></tr>
+  </table>
+  <h3>顶层危险清单（Top-level Hazards）</h3>
+  <ol>
+    <li>H1 飞行中动力 / 姿态失控，导致坠机与人员伤亡。</li>
+    <li>H2 分合机构在边界态误动作，导致飞行体跌落或陆行体受损。</li>
+    <li>H3 高压电池热失控 / 起火，危及乘员与车辆。</li>
+    <li>H4 整机降落伞在需要时未触发或误触发。</li>
+    <li>H5 低空环境感知不足或误判，发生碰撞或误降。</li>
+    <li>H6 地面人员进入危险区（旋翼 / 喷流 / 起降区）。</li>
+    <li>H7 双监管身份不闭合，产品在未授权空域 / 道路运行。</li>
+  </ol>
+</section>
+
+<section id="fha">
+  <h2>03 功能危险性分析（FHA）<span class="en">Functional Hazard Analysis</span></h2>
+  <p>FHA 从“功能失效 → 对飞机 / 人员的影响”出发，按严重度分级。下表为本文基于公开信息的定性估计，严重度分级参考航空器惯例（灾难性 / 危险 / 严重 / 轻微）。</p>
+  <table>
+    <tr><th>功能</th><th>失效条件</th><th>影响</th><th>严重度</th><th>建议的安全目标（方向性）</th></tr>
+    <tr><td>推力 / 升力</td><td>多副旋翼同时失效</td><td>姿态失控、坠机</td><td><span class="sev cat">灾难性</span></td><td>需证明单点 / 双点失效后仍可控或安全着陆</td></tr>
+    <tr><td>推力 / 升力</td><td>单副旋翼失效</td><td>偏航 / 振动，仍可控</td><td><span class="sev maj">严重</span></td><td>毫秒级重构 + 限制包线</td></tr>
+    <tr><td>分合机构</td><td>未完全锁定即分离</td><td>飞行体跌落</td><td><span class="sev cat">灾难性</span></td><td>锁定互锁 + 状态反馈 + 无法起飞联锁</td></tr>
+    <tr><td>分合机构</td><td>补能中带电分离</td><td>电弧 / 起火</td><td><span class="sev maj">危险</span></td><td>微秒级故障隔离（SSPC）</td></tr>
+    <tr><td>能源</td><td>电池热失控</td><td>起火、乘员受伤</td><td><span class="sev cat">灾难性</span></td><td>热失控预警 + 隔离 + 应急泄放</td></tr>
+    <tr><td>飞控</td><td>飞控单元双点失效</td><td>失去控制</td><td><span class="sev cat">灾难性</span></td><td>三余度 + 独立比较 + 降级策略</td></tr>
+    <tr><td>整机降落伞</td><td>需要时未触发 / 误触发</td><td>坠机 / 意外坠落</td><td><span class="sev cat">灾难性</span></td><td>触发边界定义 + 误触发抑制</td></tr>
+    <tr><td>环境感知</td><td>低空障碍 / 风场误判</td><td>碰撞 / 误降</td><td><span class="sev maj">危险</span></td><td>SOTIF 场景验证</td></tr>
+  </table>
+</section>
+
+<section id="fmea">
+  <h2>04 失效模式与影响分析（FMEA/FTA）<span class="en">Failure Modes and Effects</span></h2>
+  <p>选取三个最关键子系统做 FMEA 思路示范，并指出企业公开“冗余”与“可证明安全”之间的差距。</p>
+  <h3>4.1 动力推进系统</h3>
+  <table>
+    <tr><th>失效模式</th><th>可能原因</th><th>局部影响</th><th>系统影响</th><th>现有措施（公开口径）</th></tr>
+    <tr><td>电机 / 电调失效</td><td>绕组短路、电调故障</td><td>该轴推力丧失</td><td>姿态偏差，需重构</td><td>6 轴 6 桨，失效 2 副仍可飞行</td></tr>
+    <tr><td>桨叶损伤</td><td>异物、疲劳</td><td>推力下降、振动</td><td>偏航 / 振动</td><td>碳纤维桨叶（复材占比 42.5%）</td></tr>
+    <tr><td>电池失效</td><td>单电池故障</td><td>供电下降</td><td>航程缩短</td><td>电池备份，单电池失效仍可飞行</td></tr>
+  </table>
+  <h3>4.2 分合机构（新增风险点）</h3>
+  <table>
+    <tr><th>失效模式</th><th>可能原因</th><th>局部影响</th><th>系统影响</th><th>建议措施</th></tr>
+    <tr><td>未锁定即分离</td><td>传感器误判、机构卡滞</td><td>飞行体未固定</td><td>跌落（灾难性）</td><td>机械互锁 + 双通道状态反馈 + 起飞前自检联锁</td></tr>
+    <tr><td>带电分离</td><td>电气连接未断开</td><td>电弧</td><td>起火</td><td>SSPC 微秒级隔离</td></tr>
+    <tr><td>通信失步</td><td>总线干扰</td><td>指令不一致</td><td>误动作</td><td>多余度通信 + 握手超时保护</td></tr>
+  </table>
+  <h3>4.3 整机降落伞</h3>
+  <p>整机多伞救生系统是“最后一道防线”，其安全价值取决于<strong>触发边界定义</strong>：触发太早会导致不必要的坠落，触发太晚则救生无效。企业公开了 50 米超低空开伞试验，但未公开触发算法、误触发抑制、开伞包线（高度 / 速度 / 姿态）与全包线验证结果。</p>
+  <div class="callout">FTA 顶层事件示例：<strong>“飞行体坠毁”</strong> = （动力系统全部丧失 + 降落伞未成功） ∪ （飞控失控 + 降落伞未成功）。这说明降落伞的可靠性与触发逻辑是顶层安全目标的关键乘数，不能只作为“有”来对待。</div>
+</section>
+
+<section id="stpa">
+  <h2>05 系统理论过程分析（STPA）<span class="en">System-Theoretic Process Analysis</span></h2>
+  <p>与传统 FMEA 只看“部件会不会坏”不同，STPA 关注<strong>控制回路中不安全控制行为（UCA）</strong>。分体式产品的高价值正在于：很多风险来自“控制交互”，而非单一部件失效。</p>
+  <table>
+    <tr><th>控制动作（示例）</th><th>不安全控制行为（UCA）</th><th>可能致因</th><th>安全约束</th></tr>
+    <tr><td>分合指令</td><td>未满足条件就发出分离指令</td><td>状态反馈缺失、模式误判</td><td>分离需满足锁定 / 静止 / 通信正常</td></tr>
+    <tr><td>起飞指令</td><td>净空 / 载荷未核验即起飞</td><td>感知不足、流程缺失</td><td>起飞前自检 + 净空确认</td></tr>
+    <tr><td>降落伞触发</td><td>需要时未触发 / 正常时误触发</td><td>触发算法边界不清</td><td>定义触发包线并抑制误触发</td></tr>
+    <tr><td>动力重构</td><td>失效后未及时 / 错误重构</td><td>故障检测延迟、算法缺陷</td><td>毫秒级检测与重构 + 降级包线</td></tr>
+    <tr><td>手动 / 自动切换</td><td>模式边界不清晰导致误操作</td><td>人机接口混淆</td><td>模式状态明确显示 + 转换保护</td></tr>
+  </table>
+  <p>STPA 的结论是：<strong>“分合边界态”和“手动 / 自动模式切换”是两类最需要过程级约束的场景</strong>，它们不在传统部件 FMEA 的覆盖范围内，却决定了系统能否安全运行。</p>
+</section>
+
+<section id="sotif">
+  <h2>06 功能安全与 SOTIF <span class="en">Functional Safety and SOTIF</span></h2>
+  <p>功能安全（ISO 26262）处理“系统故障”引发的风险；SOTIF（ISO 21448）处理“无故障但功能不足 / 性能边界 / 合理误用”引发的风险。对飞行汽车，<strong>SOTIF 与功能安全同等重要</strong>。</p>
+  <table>
+    <tr><th>风险来源</th><th>属于哪类</th><th>示例场景</th><th>降低措施</th></tr>
+    <tr><td>飞控软件失效</td><td>功能安全</td><td>飞控单元故障导致失控</td><td>三余度、独立比较、降级</td></tr>
+    <tr><td>低空阵风超出包线</td><td>SOTIF</td><td>侧风导致悬停漂移</td><td>包线限制 + 风场感知 + 不飞条件</td></tr>
+    <tr><td>驾驶员误判模式</td><td>SOTIF</td><td>误以为已锁定就驾驶</td><td>模式指示 + 联锁 + 训练</td></tr>
+    <tr><td>环境感知不足</td><td>SOTIF</td><td>夜间 / 低能见度误降</td><td>感知冗余 + 运行限制</td></tr>
+    <tr><td>自动补气 / 补能误报</td><td>SOTIF</td><td>电量显示错误</td><td>双通道计量 + 余量告警</td></tr>
+  </table>
+  <p>SOTIF 的关键在于<strong>场景库与验证闭环</strong>：ISO 34502 的场景评价框架可把“任务—场景—危险—控制措施—验证方法”映射起来。对陆地航母，尤其要覆盖低空风场、净空不足、分合过程中的地面人员位置、模式边界误用等场景。</p>
+</section>
+
+<section id="airworth">
+  <h2>07 适航与双重监管 <span class="en">Airworthiness and Dual Regulation</span></h2>
+  <p>这是分体式产品的结构性难点：<strong>飞行体按航空器适航管理，陆行体按道路车辆管理，二者接口处存在监管空白</strong>。</p>
+  <table>
+    <tr><th>模块</th><th>监管身份</th><th>适用依据（方向性）</th><th>当前状态</th></tr>
+    <tr><td>飞行体</td><td>航空器</td><td>CAAC CCAR-21 型号合格审定；参考 EASA SC-VTOL / FAA powered-lift 专用条件</td><td>TC 申请已受理，未获证</td></tr>
+    <tr><td>陆行体</td><td>道路车辆</td><td>汽车产品准入 / 公告 / 上牌</td><td>公开信息未见完整公告状态</td></tr>
+    <tr><td>分合机构</td><td>跨域接口</td><td>同时涉及机械 / 电气 / 通信安全</td><td>无专门法规，属风险空白</td></tr>
+  </table>
+  <div class="warn">适航不是开发末端的追加测试，而是从概念阶段就影响架构、供应商选择、软件保证与运行程序的过程。陆地航母若仅在受控营地内运行，监管路径可接近“试验 / 特殊许可”；一旦进入公共道路与开放低空，软件与硬件保证等级会显著升级。</div>
+</section>
+
+<section id="third">
+  <h2>08 人员与第三方地面风险 <span class="en">Occupant and Third-Party Risk</span></h2>
+  <p>飞行汽车的第三方风险与航空器不同：<strong>地面暴露人群不固定、事故单位不是“每飞行小时”而是“每起降 / 每场地活动”</strong>。</p>
+  <table>
+    <tr><th>风险域</th><th>可能危害</th><th>必须验证的证据</th></tr>
+    <tr><td>旋翼 / 喷流</td><td>地面人员被桨叶或气流伤害</td><td>危险区隔离、互锁、警示</td></tr>
+    <tr><td>坠落</td><td>飞行体坠落到人群 / 建筑</td><td>包线限制、净空、降落伞、运行程序</td></tr>
+    <tr><td>电池热失控</td><td>乘员与车辆起火</td><td>热失控预警、隔离、应急泄放</td></tr>
+    <tr><td>噪声</td><td>长期社区暴露</td><td>频谱、频次、夜间运行与可预期性</td></tr>
+    <tr><td>补能 / 分合</td><td>地勤误入带电 / 运动部件区域</td><td>作业隔离、锁定、培训与资质</td></tr>
+  </table>
+  <p>建议把第三方风险纳入“<strong>受控场地运行安全案例</strong>”：只有在固定营地、固定演示线路、严格访问控制与应急消防下运行，才能把第三方风险控制在可接受范围。这也解释了为何“200 家飞行营地”是交付的必要前置条件，而非配套选项。</p>
+</section>
+
+<section id="case">
+  <h2>09 安全需求与安全案例 <span class="en">Safety Requirements and Safety Case</span></h2>
+  <p>综合以上分析，可提炼出关键安全需求（方向性，非审定条款）：</p>
+  <div class="callout">
+    <strong>SR-1</strong> 禁止非授权起飞：起飞前必须完成自检、净空确认与分合状态锁定。<br>
+    <strong>SR-2</strong> 单点失效可容忍：任一单点动力 / 飞控失效后仍可安全着陆。<br>
+    <strong>SR-3</strong> 分合边界态安全：分离 / 结合需机械互锁 + 状态反馈 + 带电隔离。<br>
+    <strong>SR-4</strong> 整机降落伞：定义触发包线，抑制误触发，覆盖关键飞行阶段。<br>
+    <strong>SR-5</strong> 电池热失控：预警 + 隔离 + 应急泄放，避免舱内起火。<br>
+    <strong>SR-6</strong> 地面人员隔离：危险区互锁、警示与地勤资质。<br>
+    <strong>SR-7</strong> 模式边界清晰：手动 / 自动切换与补能状态明确显示。
+  </div>
+  <p>一个完整的安全案例至少包含：任务与运行环境、系统边界、危险清单、风险接受原则、关键安全需求、独立验证方法与残余风险说明。<strong>目前企业公开材料给出了“冗余配置”与“救生系统”，但尚未公开把上述要素串起来的完整安全案例</strong>。</p>
+</section>
+
+<section id="concl">
+  <h2>10 结论与残余风险 <span class="en">Conclusion and Residual Risk</span></h2>
+  <p><strong>结论：</strong>“陆地航母”的安全设计方向（分体解耦 + 全域冗余 + 整机降落伞 + 营地运行）在工程逻辑上成立，且比“会飞的整车”更务实。但其当前安全论证仍处于“设计意图 + 演示”阶段，尚未达到“可证明的安全完整性等级”。</p>
+  <p><strong>主要残余风险：</strong></p>
+  <ol>
+    <li>冗余宣称（失效 2 副旋翼仍可飞行、三余度飞控）缺少独立失效概率与故障注入证据。</li>
+    <li>分合机构的失效模式与安全联锁未见公开技术资料，是监管空白。</li>
+    <li>整机降落伞的触发包线与误触发抑制未公开验证。</li>
+    <li>航程 / 速度等包线口径未与审定数据对齐，SOTIF 场景库不透明。</li>
+    <li>陆行体道路身份与飞行体适航身份尚未同时闭合。</li>
+  </ol>
+  <p class="warn">保留不确定性比用愿望填补空白更专业。在 TC 取证、故障注入报告与运行安全案例公开之前，最合理的表述是：<strong>“方向正确、演示可信、取证未完成、量产安全待证明”</strong>。</p>
+</section>
+
+<section id="refs">
+  <h2>参考文献 <span class="en">References</span></h2>
+  <ol class="refs">
+    <li>小鹏汇天. 陆地航母产品与“全域冗余”、整机多伞救生系统介绍[EB/OL]. [2026-11-26]. https://www.xpeng.com/aeroht .</li>
+    <li>中国证券报. 小鹏汇天：“陆地航母”迈向适航审定[EB/OL]. 2024-04-03[2026-11-26]. https://epaper.cs.com.cn/zgzqb/html/2024-04/03/nw.D110000zgzqb_20240403_3-A06.htm .</li>
+    <li>新浪财经. 小鹏汇天：“陆地航母”迈向适航审定[EB/OL]. 2024-04-03[2026-11-26]. https://finance.sina.com.cn/jjxw/2024-04-03/doc-inaqnzye3241761.shtml .</li>
+    <li>汽车之家. 小鹏飞行车“陆地航母”亮相 CES[EB/OL]. [2026-11-26]. https://chejiahao.autohome.com.cn/info/18750477 .</li>
+    <li>国际标准化组织. ISO 26262:2018 Road vehicles — Functional safety[S]. Geneva: ISO, 2018.</li>
+    <li>国际标准化组织. ISO 21448:2022 Road vehicles — Safety of the intended functionality[S]. Geneva: ISO, 2022.</li>
+    <li>国际标准化组织. ISO 34502:2022 Road vehicles — Test scenarios for automated driving systems[S]. Geneva: ISO, 2022.</li>
+    <li>中国民用航空局. 民用航空产品和零部件合格审定规定（CCAR-21）[S].</li>
+    <li>欧洲航空安全局. Special Condition for VTOL and Means of Compliance (SC-VTOL)[S]. 2019.</li>
+    <li>美国联邦航空管理局. Integration of Powered-Lift: Pilot Certification and Operations[EB/OL]. Federal Register, 2024.</li>
+    <li>LEVESON N. Engineering a Safer World: Systems Thinking Applied to Safety[M]. Cambridge: MIT Press, 2011.</li>
+    <li>SCHRAGE D, SIRIROJVISUTH A, WALTERS R. Functional Safety Management Approach for Certification of Evolving eVTOL Air Taxi Concepts[C]//Proceedings of the Vertical Flight Society 74th Annual Forum. 2018.</li>
+    <li>GATTANI S. eVTOL Certification—Regulatory Approach and Safety Considerations[C]//Proceedings of the Vertical Flight Society ICAAMS. 2023.</li>
+    <li>PAN G, ALOUINI M-S. Flying Car Transportation System: Advances, Techniques, and Challenges[J]. IEEE Access, 2021, 9: 24586-24603.</li>
+    <li>中国汽车工程学会. 飞行汽车发展报告2.0：迈向空地一体交通新时代[R]. 2026.</li>
+  </ol>
+  <p class="warn">说明：本页为基于公开信息与企业自证口径的定性安全分析，不构成适航审定意见。“冗余”“失效容忍”“开伞”等数字需以民航局审定文件为准。引用采用 GB/T 7714—2015 顺序编码制。</p>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>飞行汽车技术基础 · 课程作业 2 — 小鹏汇天“陆地航母”分体式飞行汽车系统安全工程分析</p>
+    <p>本页面为课程作业，非商业用途。数据截至 2026-11-26，仅作教学分析。</p>
+  </div>
+</footer>
+
+</body>
+</html>
